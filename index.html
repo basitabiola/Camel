@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<!-- Camel 2.1 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Camel</title>
+<script>try{var t=localStorage.getItem("th");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<style>
+:root{--bg:#000;--panel:rgba(8,9,12,.92);--line:rgba(120,150,190,.24);--text:#e8eef7;--mute:#8e9bab;--c:#3de8ff;--c2:#4d7bff;--v:#8b5cf6;--err:#ff7a8a;--ok:#4ade80;--in:#07080a;--sheet:#050608;--code:#bff6ff;--tint:rgba(61,232,255,.07);--on:#04121a;--glow:rgba(61,232,255,.35);--g1:rgba(139,92,246,.12);--g2:rgba(61,232,255,.07);--gop:.3;--orange:#fbbf24;--pu:#c4a7ff;color-scheme:dark}
+:root[data-theme="light"]{--bg:#eef3f8;--panel:rgba(255,255,255,.9);--line:rgba(40,80,130,.22);--text:#12202f;--mute:#566b82;--c:#0a78a0;--c2:#3b66e0;--v:#6d43d8;--err:#c0283c;--ok:#15803d;--in:#fff;--sheet:#fff;--code:#075b7a;--tint:rgba(10,120,160,.08);--on:#fff;--glow:rgba(10,120,160,.25);--g1:rgba(109,67,216,.12);--g2:rgba(10,120,160,.1);--gop:.35;--orange:#b45309;--pu:#6d43d8;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;max-width:100%;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(60% 40% at 85% 0,var(--g1),transparent),radial-gradient(50% 40% at 0 100%,var(--g2),transparent),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:var(--gop);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/44px 44px;animation:drift 30s linear infinite}
+@keyframes drift{to{background-position:0 44px,44px 0}}
+button{font:inherit;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ic{width:1.15em;height:1.15em;flex:none}
+#app{display:none;position:relative;flex-direction:column;height:100dvh;max-width:820px;margin:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:6px;padding:10px;border-bottom:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px)}
+.brand{flex:1;min-width:0;display:flex;align-items:center;gap:8px}.bt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+h1{margin:0;font:700 1.1rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-shadow:0 0 16px var(--glow)}
+.hb{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:.9rem}
+.hb:hover{border-color:var(--c)}
+header .hb{flex:none;flex-direction:column;gap:3px;padding:6px 4px;min-width:46px;font-size:.68rem;line-height:1.1}header .hb .ic{width:19px;height:19px}
+#f .ib,#send{flex-direction:column;gap:2px;min-width:52px;font-size:.66rem;line-height:1.1}#f .ic{width:21px;height:21px}
+#log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:92%;padding:11px 15px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.u{align-self:flex-end;color:#fff;background:linear-gradient(135deg,#2b5bff,var(--v));box-shadow:0 0 18px var(--g1)}
+.u .th{display:block;max-width:100%;max-height:200px;border-radius:10px;margin-bottom:6px}
+.fn{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:.85rem;opacity:.9}
+.row{align-self:flex-start;max-width:92%;display:flex;flex-direction:column;gap:6px}
+.row .m{max-width:100%}
+.b{background:var(--panel);border:1px solid var(--line);box-shadow:0 0 16px var(--tint)}
+.tools,.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tools button,.chips button{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:.8rem;color:var(--mute)}
+.chips button{color:var(--c)}
+.tools button:hover,.chips button:hover{border-color:var(--c);color:var(--text)}
+.dd{align-self:flex-start}
+.dd summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:4px 12px;font-size:.85rem;background:var(--tint)}
+.dd summary::-webkit-details-marker{display:none}
+.dd[open] summary .ic:last-child{transform:rotate(180deg)}
+.dd .menu{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);animation:pop .2s}
+.dd .menu button{justify-content:flex-start;background:none;border:0;border-radius:8px;padding:9px 10px}
+.dd .menu button:hover{background:var(--tint)}
+.err{align-self:center;color:var(--err);font-size:.9rem;text-align:center}
+.err button{display:inline-flex;margin-left:8px;background:none;border:1px solid var(--err);color:var(--err);border-radius:8px;padding:3px 12px}
+pre{background:var(--in);border:1px solid var(--line);padding:10px;border-radius:8px;overflow-x:auto;margin:6px 0;white-space:pre}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;color:var(--code)}
+.dg{display:block;max-width:100%;background:#fff;border-radius:10px;margin:8px 0}
+.typing{display:flex;gap:5px;padding:15px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--c);animation:bl 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.quiz{align-self:stretch;background:var(--panel);border:1px solid var(--c);border-radius:16px;padding:16px;box-shadow:0 0 24px var(--glow);animation:in .3s}
+.qh{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:.85rem;margin-bottom:8px}
+.bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--v))}
+.qq{font-weight:600;margin-bottom:12px;white-space:pre-wrap}
+.opt{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--tint)}
+.opt input{-webkit-appearance:none;appearance:none;width:22px;height:22px;border:2px solid var(--mute);border-radius:6px;margin:0;flex:none;display:grid;place-content:center;background:transparent}
+.opt input::after{content:"";width:11px;height:6px;border-left:3px solid var(--on);border-bottom:3px solid var(--on);transform:rotate(-45deg) translateY(-1px);opacity:0}
+.opt input:checked{background:var(--c);border-color:var(--c)}
+.opt input:checked::after{opacity:1}
+.opt.sel{border-color:var(--c)}
+.opt.ok{border-color:var(--ok);background:rgba(74,222,128,.14)}
+.opt.bad{border-color:var(--err);background:rgba(255,100,120,.14)}
+.opt.lock{cursor:default}
+.ex{margin-top:10px;padding:10px 12px;border-left:3px solid var(--c);background:var(--tint);border-radius:8px;font-size:.92rem;white-space:pre-wrap}
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qa button{flex:1;min-width:120px;padding:11px;border-radius:12px;border:1px solid var(--line);background:none}
+.qa .pri{background:linear-gradient(135deg,var(--c),var(--c2));color:var(--on);font-weight:700;border:0}
+.qa button:disabled{opacity:.45}
+.score{font-size:2.2rem;font-weight:700;text-align:center;margin:8px 0}
+.rl{margin:8px 0;padding:0;list-style:none;font-size:.92rem}
+.rl li{padding:6px 0;border-bottom:1px solid var(--line)}
+#att{display:flex;gap:8px;margin:0 12px;overflow-x:auto;padding:2px 0}
+#att[hidden]{display:none}
+.ai{display:flex;align-items:center;gap:6px;flex:none;max-width:210px;padding:4px 8px;border:1px solid var(--c);border-radius:10px;background:var(--tint);font-size:.8rem}
+.ai img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+.ai span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai button{background:none;border:0;padding:2px;color:var(--mute)}
+#f{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px)}
+.cr{display:flex;gap:8px;align-items:stretch}.cr .sp{flex:1}
+textarea{width:100%;min-height:46px;resize:none;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--in);color:var(--text);max-height:120px}
+textarea:focus{border-color:var(--c);outline:none;box-shadow:0 0 0 3px var(--tint)}
+.ib{background:none;border:1px solid var(--line);border-radius:12px;padding:0 11px}
+#mic.on{border-color:var(--err);color:var(--err);animation:pulse 1s infinite}
+#send{background:linear-gradient(135deg,var(--c),var(--c2));color:var(--on);border:0;border-radius:12px;padding:0 15px;box-shadow:0 0 16px var(--glow)}
+#send:disabled{opacity:.45}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(86vw,320px);background:var(--sheet);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .25s;z-index:5;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;overflow-y:auto}
+.drawer.open{transform:none}
+.drawer h2,.panel h2{margin:0 0 10px;font-size:1.05rem}
+#inv{width:100%;margin-bottom:14px;padding:9px}
+.hi{display:flex;gap:6px;margin-bottom:6px}
+.hi .o{flex:1;min-width:0;background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:left}
+.hi .x{background:none;border:1px solid var(--line);border-radius:10px;padding:0 10px;color:var(--mute)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:4;display:none}
+#ov.on{display:block}
+.panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,380px);background:var(--sheet);border:1px solid var(--c);border-radius:16px;padding:18px;z-index:6;box-shadow:0 0 40px var(--glow);animation:pop .25s}
+@keyframes pop{from{opacity:0}}
+.panel[hidden]{display:none}
+.panel input,.panel select{width:100%;margin-bottom:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--text);font:inherit}
+.rowb{display:flex;gap:8px}
+.rowb button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:none}
+#qgo{background:linear-gradient(135deg,var(--c),var(--c2));color:var(--on);font-weight:700;border:0}
+#gate{margin:auto;padding:24px;max-width:340px;width:100%}
+#gate h1{font-size:1.8rem;margin-bottom:6px}
+#gate p{color:var(--mute);margin:0 0 14px}
+#gate input{width:100%;padding:12px;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--text);margin-bottom:10px}
+#gate button{width:100%;padding:12px;background:linear-gradient(135deg,var(--c),var(--c2));color:var(--on);font-weight:700;border:0;border-radius:10px}
+#gerr{color:var(--err);min-height:1.5em;margin-top:8px;font-size:.9rem}
+.h1{font-size:1.3rem;font-weight:700;color:var(--c);margin:6px 0 4px;text-shadow:0 0 14px var(--glow)}
+.h2{font-size:1.12rem;font-weight:700;margin:10px 0 3px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.h3{font-size:1rem;font-weight:700;color:var(--mute);margin:8px 0 2px}
+.p{margin:3px 0}
+.li{display:flex;gap:8px;margin:3px 0}.li .bu{color:var(--c)}.li .nu{color:var(--c);font-weight:700;min-width:1.4em}
+.callout{border-left:3px solid var(--c);background:var(--tint);padding:8px 12px;border-radius:8px;margin:8px 0}
+mark{background:rgba(250,204,21,.3);color:inherit;border-radius:4px;padding:0 3px}
+u{text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:3px}
+.c-red{color:var(--err);font-weight:600}.c-green{color:var(--ok);font-weight:600}.c-blue{color:var(--c);font-weight:600}.c-orange{color:var(--orange);font-weight:600}.c-purple{color:var(--pu);font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.tw{overflow-x:auto;margin:8px 0}table{border-collapse:collapse;font-size:.92rem}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}th{background:var(--tint)}
+.mm{overflow-x:auto;background:var(--tint);border-radius:10px;padding:8px;margin:8px 0;min-height:28px;color:var(--mute);font-size:.85rem}.mm svg{max-width:100%;height:auto}
+.dg,.th,.ai img{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:100%;background:#fff;border-radius:10px;object-fit:contain}
+#hs{width:100%;margin-bottom:12px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--text);font:inherit}
+.ver{background:none;border:0;padding:0;display:block;text-align:left;font-size:.68rem;color:var(--mute)}
+.wl{font-size:.92rem;margin-bottom:12px;max-height:55vh;overflow-y:auto}.wl div{margin-bottom:8px}.wl b{color:var(--c)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <h1>Camel</h1>
+  <p>Camel 2.1. Enter the group passcode to start.</p>
+  <form id="gf"><input id="pw" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode"><button type="submit">Enter</button></form>
+  <div id="gerr" role="alert"></div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="brand"><span class="dot"></span><div class="bt"><h1>Camel</h1><button class="ver" id="vb" type="button" title="What’s new">v2.1</button></div></div>
+    <button class="hb" id="bq" type="button" title="Quiz mode" aria-label="Quiz mode" data-i="quiz"><span>Quiz</span></button>
+    <button class="hb" id="bh" type="button" title="History" aria-label="History" data-i="hist"><span>History</span></button>
+    <button class="hb" id="bn" type="button" title="New chat" aria-label="New chat" data-i="plus"><span>New</span></button>
+    <button class="hb" id="bt" type="button"></button>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <div id="att" hidden></div>
+  <form id="f">
+    <input id="fi" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain" multiple hidden>
+    <textarea id="t" rows="1" placeholder="Ask about engineering, code or your project" aria-label="Message"></textarea>
+    <div class="cr">
+      <button class="ib" id="clip" type="button" title="Attach photos, PDFs or text files" aria-label="Attach files" data-i="clip"><span>Attach</span></button>
+      <button class="ib" id="mic" type="button" title="Speak your question" aria-label="Speak your question" data-i="mic"><span>Voice</span></button>
+      <span class="sp"></span>
+      <button id="send" type="submit" aria-label="Send" title="Send" data-i="send"><span>Send</span></button>
+    </div>
+  </form>
+</div>
+
+<div id="ov"></div>
+<aside class="drawer" id="dr">
+  <h2>Your chats</h2>
+  <button class="hb" id="inv" type="button" data-i="share"><span>Invite friends</span></button>
+  <input id="hs" type="search" placeholder="Search chats" aria-label="Search chats">
+  <div id="hl"></div>
+</aside>
+<div class="panel" id="qz" hidden>
+  <h2>Quiz mode</h2>
+  <input id="qt" placeholder="Topic, e.g. three-phase motors" aria-label="Quiz topic">
+  <select id="ql" aria-label="Level"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+  <select id="qn" aria-label="Number of questions"><option value="5">5 questions</option><option value="10">10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option><option value="25">25 questions</option></select>
+  <div class="rowb"><button id="qgo" type="button">Start quiz</button><button id="qx" type="button">Cancel</button></div>
+</div>
+
+<div id="lb" hidden><img alt="Enlarged view"></div>
+<div class="panel" id="wn" hidden>
+  <h2>What’s new in Camel 2.1</h2>
+  <div class="wl">
+    <div><b>2.1</b> Header fits small screens, pure-black dark mode, diagrams display more reliably.</div>
+    <div><b>2.0</b> Image preview and zoom, up to 5 files per message (photos auto-shrunk), rich answer styling with colours, more and animated diagrams, Mermaid flowcharts, history search, roomier message box, version tags.</div>
+    <div><b>1.7</b> Names under icons, quizzes up to 25 questions, emoji replies.</div>
+    <div><b>1.6</b> Light and dark mode, checkbox quiz, share buttons.</div>
+    <div><b>1.4</b> File upload, plain-text formulas, drawn diagrams, icons, Explain more menu.</div>
+    <div><b>1.2</b> New look, history, retry, voice, quiz mode.</div>
+    <div><b>1.0</b> First working Camel.</div>
+  </div>
+  <div class="rowb"><button id="wx" type="button">Close</button></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY = "ch";
+let pass = "", chats = [], cur = null, busy = false, pend = [], Q = null;
+try { pass = localStorage.getItem("pc") || ""; chats = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+if (!Array.isArray(chats)) chats = [];
+
+const P = {
+  quiz: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4M12 17.5h.01"/>',
+  hist: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+  spk: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  redo: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  clip: '<path d="m21 11.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  steps: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  ex: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  easy: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'
+};
+function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[n] + "</svg>"; }
+function setB(b, icon, label) { b.innerHTML = (icon ? ic(icon) : "") + (label ? "<span>" + label + "</span>" : ""); }
+function btn(label, fn, icon) { const b = document.createElement("button"); b.type = "button"; setB(b, icon, label); b.onclick = fn; return b; }
+document.querySelectorAll("[data-i]").forEach((el) => el.insertAdjacentHTML("afterbegin", ic(el.dataset.i)));
+
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("th", t); } catch (e) {}
+  const b = $("bt"), to = t === "light" ? "Dark" : "Light";
+  setB(b, t === "light" ? "moon" : "sun", to);
+  b.title = "Switch to " + to.toLowerCase() + " mode"; b.setAttribute("aria-label", b.title);
+  document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#eef3f8" : "#000000";
+}
+$("bt").onclick = () => applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
+const CHIPS = [
+  ["Break it down", "Break your last answer down step by step, starting from the very basics.", "steps"],
+  ["Give examples", "Give me 2 or 3 real-world worked examples of this.", "ex"],
+  ["Explain simply", "Explain that again in very simple words, with an everyday analogy.", "easy"],
+  ["Quiz me", null, "quiz"]
+];
+
+function show() { $("gate").style.display = pass ? "none" : "block"; $("app").style.display = pass ? "flex" : "none"; }
+function scrollDown() { $("log").scrollTop = $("log").scrollHeight; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(chats.slice(0, 30), (k, v) => k === "files" ? undefined : v)); } catch (e) {} }
+function closeAll() { $("dr").classList.remove("open"); $("qz").hidden = true; $("wn").hidden = true; $("lb").hidden = true; $("ov").classList.remove("on"); }
+function unauth() { pass = ""; try { localStorage.removeItem("pc"); } catch (e) {} $("gerr").textContent = "Wrong passcode. Try again."; show(); }
+
+async function share(text, url, b) {
+  const d = { title: "Camel", text: text }; if (url) d.url = url;
+  try {
+    if (navigator.share) { await navigator.share(d); return; }
+    await navigator.clipboard.writeText(url ? text + "\n" + url : text);
+    if (b) { const h = b.innerHTML; setB(b, "copy", "Copied"); setTimeout(() => { b.innerHTML = h; }, 1500); }
+  } catch (e) {}
+}
+
+let lastMM = [];
+function plain(t) { return t.replace(/\{\{\w+:([^}]*)\}\}/g, "$1").replace(/==([^=\n]+)==/g, "$1").replace(/__([^_\n]+)__/g, "$1").replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/^>\s?/gm, ""); }
+
+function inl(s) {
+  const codes = [];
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => { codes.push(c); return "\u0003" + (codes.length - 1) + "\u0003"; });
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+       .replace(/__([^_\n]+)__/g, "<u>$1</u>")
+       .replace(/(^|[\s(])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?=[\s).,!?:;]|$)/g, "$1<i>$2</i>")
+       .replace(/==([^=\n]+)==/g, "<mark>$1</mark>")
+       .replace(/\{\{(red|green|blue|orange|purple):([^}\n]+)\}\}/g, '<span class="c-$1">$2</span>');
+  return s.replace(/\u0003(\d+)\u0003/g, (_, i) => "<code>" + codes[i] + "</code>");
+}
+
+function tbl(rows) {
+  const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => inl(c.trim()));
+  const h = cells(rows[0]), body = rows.slice(2).map(cells);
+  return '<div class="tw"><table><tr>' + h.map((c) => "<th>" + c + "</th>").join("") + "</tr>" + body.map((r) => "<tr>" + r.map((c) => "<td>" + c + "</td>").join("") + "</tr>").join("") + "</table></div>";
+}
+
+let lastSV = [];
+function esc(x) { return x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function md(s) {
+  const svgs = [], mms = [], blocks = [];
+  s = s.replace(/```(svg|mermaid)[ \t]*\n?([\s\S]*?)(?:```|$)/g, (_, k, c) => {
+    const a = k === "svg" ? svgs : mms; a.push(c.trim());
+    return "\n\u0001" + k[0] + (a.length - 1) + "\u0001\n";
+  });
+  s = s.replace(/```(?:\w+)?[ \t]*\n?([\s\S]*?)(?:```|$)/g, (_, c) => { blocks.push(esc(c)); return "\n\u0000" + (blocks.length - 1) + "\u0000\n"; });
+  s = s.replace(/<svg[\s\S]*?<\/svg>/gi, (c) => { svgs.push(c.trim()); return "\n\u0001s" + (svgs.length - 1) + "\u0001\n"; });
+  s = esc(s);
+  const L = s.split("\n"), out = []; let i = 0;
+  while (i < L.length) {
+    const t = L[i].trim(); let m;
+    if (!t) { i++; continue; }
+    if ((m = t.match(/^\u0000(\d+)\u0000$/))) { out.push("<pre><code>" + blocks[m[1]] + "</code></pre>"); i++; continue; }
+    if ((m = t.match(/^\u0001([sm])(\d+)\u0001$/))) {
+      if (m[1] === "m") out.push('<div class="mm" data-k="' + m[2] + '">Drawing diagram\u2026</div>');
+      else {
+        let v = svgs[m[2]];
+        if (!/^<svg/i.test(v)) out.push("<pre><code>" + esc(v) + "</code></pre>");
+        else {
+          v = v.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/gi, "&amp;");
+          if (!/<\/svg>\s*$/i.test(v)) v += "</svg>";
+          if (!/xmlns=/.test(v)) v = v.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+          out.push('<img class="dg" data-k="' + m[2] + '" alt="Diagram" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v) + '">');
+        }
+      }
+      i++; continue;
+    }
+    if (/^\|/.test(t) && i + 1 < L.length && /-/.test(L[i + 1]) && /^\s*\|?[\s:|-]+\|?\s*$/.test(L[i + 1])) {
+      const rows = []; while (i < L.length && /^\s*\|/.test(L[i])) rows.push(L[i++]); out.push(tbl(rows)); continue;
+    }
+    if ((m = t.match(/^(#{1,3})\s+(.+)$/))) { out.push('<div class="h' + m[1].length + '">' + inl(m[2]) + "</div>"); i++; continue; }
+    if (/^(-{3,}|\*{3,})$/.test(t)) { out.push("<hr>"); i++; continue; }
+    if (/^&gt;\s?/.test(t)) {
+      const q = []; while (i < L.length && /^\s*&gt;\s?/.test(L[i])) q.push(inl(L[i++].trim().replace(/^&gt;\s?/, "")));
+      out.push('<div class="callout">' + q.join("<br>") + "</div>"); continue;
+    }
+    if ((m = t.match(/^[-*\u2022]\s+(.+)$/))) { out.push('<div class="li"><span class="bu">\u2022</span><span>' + inl(m[1]) + "</span></div>"); i++; continue; }
+    if ((m = t.match(/^(\d+)[.)]\s+(.+)$/))) { out.push('<div class="li"><span class="nu">' + m[1] + '.</span><span>' + inl(m[2]) + "</span></div>"); i++; continue; }
+    out.push('<div class="p">' + inl(t) + "</div>"); i++;
+  }
+  lastMM = mms; lastSV = svgs;
+  return out.join("");
+}
+
+let mmLoad = null;
+function loadMM() {
+  if (window.mermaid) return Promise.resolve();
+  if (mmLoad) return mmLoad;
+  mmLoad = new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js";
+    sc.onload = res; sc.onerror = () => { mmLoad = null; rej(); };
+    document.head.append(sc);
+  });
+  return mmLoad;
+}
+async function drawMM(box, src) {
+  try {
+    await loadMM();
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: document.documentElement.dataset.theme === "light" ? "default" : "dark" });
+    const r = await mermaid.render("mm" + Date.now() + Math.floor(Math.random() * 1e4), src);
+    box.innerHTML = r.svg;
+  } catch (e) {
+    box.textContent = "Mermaid could not load on this network, so here is its source:"; const pre = document.createElement("pre"), c = document.createElement("code");
+    c.textContent = src; pre.append(c); box.append(pre);
+  }
+}
+
+function zoom(u) { $("lb").querySelector("img").src = u; $("lb").hidden = false; }
+
+function addUser(t, files) {
+  const d = document.createElement("div"); d.className = "m u";
+  (files || []).forEach((f) => {
+    if (f.url) { const im = document.createElement("img"); im.src = f.url; im.className = "th"; im.alt = f.name; d.append(im); }
+    else { const x = document.createElement("div"); x.className = "fn"; x.innerHTML = ic("file"); x.append(f.name); d.append(x); }
+  });
+  d.append(t); $("log").append(d); scrollDown();
+}
+
+function quizPrefill() { return cur && cur.title !== "New chat" && cur.title.indexOf("Quiz:") !== 0 ? cur.title : ""; }
+
+function addBot(t) {
+  document.querySelectorAll(".dd,.chips").forEach((e) => e.remove());
+  const row = document.createElement("div"); row.className = "row";
+  const m = document.createElement("div"); m.className = "m b"; m.innerHTML = md(t); const mm = lastMM.slice(); m.querySelectorAll(".mm").forEach((b) => drawMM(b, mm[+b.dataset.k])); const sv = lastSV.slice(); m.querySelectorAll("img.dg").forEach((im) => { im.onerror = () => { const n = document.createElement("div"); n.className = "mm"; n.textContent = "This diagram could not be drawn. Ask Camel to redraw it. Source:"; const pre = document.createElement("pre"), c = document.createElement("code"); c.textContent = sv[+im.dataset.k] || ""; pre.append(c); n.append(pre); im.replaceWith(n); }; });
+  const tools = document.createElement("div"); tools.className = "tools";
+  const listen = btn("Listen", () => speak(t, listen), "spk");
+  const copy = btn("Copy", () => { try { navigator.clipboard.writeText(plain(t)); setB(copy, "copy", "Copied"); setTimeout(() => setB(copy, "copy", "Copy"), 1500); } catch (e) {} }, "copy");
+  const sh = btn("Share", () => share(plain(t).slice(0, 3000) + "\n\nvia Camel", "", sh), "share");
+  tools.append(listen, copy, sh);
+  const dd = document.createElement("details"); dd.className = "dd";
+  dd.innerHTML = "<summary>" + ic("bulb") + "<span>Explain more</span>" + ic("down") + "</summary>";
+  const menu = document.createElement("div"); menu.className = "menu";
+  CHIPS.forEach(([l, p, i]) => menu.append(btn(l, () => { dd.open = false; if (p) send(p); else openQuiz(quizPrefill()); }, i)));
+  dd.append(menu);
+  row.append(m, tools, dd);
+  $("log").append(row); scrollDown();
+}
+
+function speak(text, b) {
+  if (!("speechSynthesis" in window)) { setB(b, "spk", "Not supported"); return; }
+  const s = window.speechSynthesis;
+  if (b.dataset.on) { s.cancel(); return; }
+  s.cancel();
+  document.querySelectorAll("[data-on]").forEach((x) => { delete x.dataset.on; setB(x, "spk", "Listen"); });
+  const u = new SpeechSynthesisUtterance(plain(text).replace(/```[\s\S]*?```/g, " diagram or code block. ").replace(/[*#`_]/g, "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ""));
+  b.dataset.on = 1; setB(b, "stop", "Stop");
+  u.onend = u.onerror = () => { delete b.dataset.on; setB(b, "spk", "Listen"); };
+  s.speak(u);
+}
+
+function welcome() {
+  const d = document.createElement("div"); d.className = "welcome row";
+  d.innerHTML = '<div class="m b">Hi 👋 I\u2019m Camel, your study partner for engineering, coding and projects. Ask me anything, attach a photo or PDF, or start a quiz 🚀</div>';
+  const c = document.createElement("div"); c.className = "chips";
+  ["Explain Ohm\u2019s law simply", "Draw a simple LED circuit", "Help me debug my JavaScript", "Plan a small automation project"].forEach((s) => c.append(btn(s, () => send(s))));
+  d.append(c); $("log").append(d);
+}
+
+function newChat() {
+  cur = { id: Date.now(), title: "New chat", msgs: [] }; Q = null;
+  $("log").innerHTML = ""; clearAtt(); welcome(); closeAll();
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+function typing() {
+  const d = document.createElement("div"); d.className = "m b typing"; d.innerHTML = "<i></i><i></i><i></i>";
+  d.setAttribute("aria-label", "Camel is thinking"); $("log").append(d); scrollDown(); return d;
+}
+
+function info(msg) {
+  const d = document.createElement("div"); d.className = "err"; d.textContent = msg;
+  $("log").append(d); scrollDown(); setTimeout(() => d.remove(), 6000);
+}
+
+function fail(msg, again) {
+  const d = document.createElement("div"); d.className = "err"; d.append(msg);
+  d.append(btn("Retry", () => { d.remove(); (again || ask)(); }, "redo"));
+  $("log").append(d); scrollDown();
+}
+
+function send(t, useFile) {
+  t = (t || "").trim();
+  const fs = useFile ? pend.slice() : [];
+  if (fs.length && !t) t = "Please look at the attached file" + (fs.length > 1 ? "s" : "") + " and explain.";
+  if (!t || busy) return;
+  const w = $("log").querySelector(".welcome"); if (w) w.remove();
+  document.querySelectorAll(".err").forEach((e) => e.remove());
+  if (!cur.msgs.length) cur.title = t.slice(0, 40);
+  const msg = { role: "user", text: t };
+  if (fs.length) { msg.fnames = fs.map((f) => f.name); msg.files = fs.map((f) => ({ mime: f.mime, data: f.data })); }
+  addUser(t, fs); cur.msgs.push(msg);
+  if (fs.length) clearAtt();
+  ask();
+}
+
+async function ask() {
+  busy = true; $("send").disabled = true;
+  document.querySelectorAll(".dd,.chips").forEach((e) => e.remove());
+  const w = typing();
+  let li = -1; cur.msgs.forEach((m, i) => { if (m.role === "user") li = i; });
+  const payload = cur.msgs.map((m, i) => {
+    const o = { role: m.role, text: m.text + (m.fnames && i !== li ? "\n[Earlier attachments: " + m.fnames.join(", ") + "]" : "") };
+    if (m.files && i === li) o.files = m.files;
+    return o;
+  });
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode: pass, messages: payload })
+    });
+    const d = await r.json().catch(() => ({}));
+    w.remove();
+    if (r.status === 401) unauth();
+    else if (r.status === 413) fail("File too large to send. Try a smaller one.");
+    else if (!r.ok) fail(d.error || "Something went wrong.");
+    else { cur.msgs.push({ role: "model", text: d.reply }); addBot(d.reply); }
+  } catch (e) { w.remove(); fail("No connection. Check your network."); }
+  if (cur.msgs.length && !chats.includes(cur)) chats.unshift(cur);
+  save(); busy = false; $("send").disabled = false; scrollDown();
+}
+
+/* ---------- Quiz ---------- */
+function openQuiz(pre) { $("qt").value = pre || ""; $("qz").hidden = false; $("ov").classList.add("on"); $("qt").focus(); }
+
+function parseQ(txt, n) {
+  try {
+    const j = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1)), out = [];
+    (j.questions || []).forEach((q) => {
+      if (q && typeof q.q === "string" && Array.isArray(q.options) && q.options.length === 4 && q.options.every((o) => typeof o === "string") && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4) {
+        const o = q.options.map((t, i) => ({ t: t.replace(/^\s*[a-dA-D][.)]\s+/, ""), ok: i === q.answer }));
+        for (let i = 3; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; }
+        out.push({ q: q.q, o: o, ex: String(q.explain || "") });
+      }
+    });
+    return out.length ? out.slice(0, n) : null;
+  } catch (e) { return null; }
+}
+
+async function genQuiz(topic, lvl, n) {
+  busy = true; $("send").disabled = true;
+  document.querySelectorAll(".err").forEach((e) => e.remove());
+  const w = typing(), again = () => genQuiz(topic, lvl, n);
+  const prompt = 'Create a multiple-choice quiz. Topic: ' + topic + '. Level: ' + lvl + '. Number of questions: ' + n + '. Return ONLY JSON in exactly this shape: {"questions":[{"q":"question","options":["text","text","text","text"],"answer":0,"explain":"one short sentence"}]}. Rules: exactly 4 options per question; exactly one correct option; "answer" is the zero-based index of the correct option; do not put letters like a. in the option text; plain text only, no LaTeX; exam-style questions.';
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode: pass, json: true, messages: [{ role: "user", text: prompt }] })
+    });
+    const d = await r.json().catch(() => ({}));
+    w.remove();
+    if (r.status === 401) unauth();
+    else if (!r.ok) fail(d.error || "Could not make the quiz.", again);
+    else { const qs = parseQ(d.reply || "", n); if (qs) runQuiz(topic, lvl, qs); else fail("The quiz came back in a wrong format.", again); }
+  } catch (e) { w.remove(); fail("No connection. Check your network.", again); }
+  busy = false; $("send").disabled = false;
+}
+
+function runQuiz(topic, lvl, qs) {
+  const card = document.createElement("div"); card.className = "quiz"; $("log").append(card);
+  Q = { topic: topic, lvl: lvl, qs: qs, i: 0, score: 0, miss: [], card: card }; showQ();
+}
+
+function showQ() {
+  const c = Q.card, q = Q.qs[Q.i], n = Q.qs.length, L = "abcd", labs = [];
+  c.innerHTML = "";
+  const h = document.createElement("div"); h.className = "qh";
+  const a = document.createElement("span"); a.textContent = "Question " + (Q.i + 1) + " of " + n;
+  const b = document.createElement("span"); b.textContent = Q.topic.slice(0, 24); h.append(a, b);
+  const bar = document.createElement("div"); bar.className = "bar"; bar.innerHTML = '<i style="width:' + Math.round(Q.i / n * 100) + '%"></i>';
+  const qq = document.createElement("div"); qq.className = "qq"; qq.textContent = q.q;
+  c.append(h, bar, qq);
+  const act = document.createElement("div"); act.className = "qa";
+  const chk = btn("Check answer", () => {
+    const sel = labs.findIndex((l) => l.querySelector("input").checked);
+    if (sel < 0) return;
+    labs.forEach((l, i) => { l.querySelector("input").disabled = true; l.classList.add("lock"); if (q.o[i].ok) l.classList.add("ok"); else if (i === sel) l.classList.add("bad"); });
+    const right = q.o.find((x) => x.ok).t, good = q.o[sel].ok;
+    if (good) Q.score++; else Q.miss.push({ q: q.q, pick: q.o[sel].t, right: right, ex: q.ex });
+    const e = document.createElement("div"); e.className = "ex";
+    e.textContent = (good ? "Correct! 🎉 " : "Not quite 🤔 The answer is " + right + ". ") + q.ex;
+    c.insertBefore(e, act); chk.remove();
+    const nx = btn(Q.i + 1 < n ? "Next question" : "See results", () => { Q.i++; if (Q.i < n) showQ(); else endQuiz(); });
+    nx.className = "pri"; act.append(nx); scrollDown();
+  });
+  chk.className = "pri"; chk.disabled = true;
+  q.o.forEach((o, i) => {
+    const lb = document.createElement("label"); lb.className = "opt";
+    const inp = document.createElement("input"); inp.type = "radio"; inp.name = "qo";
+    const sp = document.createElement("span"); sp.textContent = L[i] + ". " + o.t;
+    inp.onchange = () => { labs.forEach((x) => x.classList.remove("sel")); lb.classList.add("sel"); chk.disabled = false; };
+    lb.append(inp, sp); c.append(lb); labs.push(lb);
+  });
+  act.append(chk); c.append(act); scrollDown();
+}
+
+function endQuiz() {
+  const c = Q.card, n = Q.qs.length, pct = Math.round(Q.score / n * 100);
+  c.innerHTML = "";
+  const h = document.createElement("div"); h.className = "qh"; h.textContent = "Quiz complete 🎯 " + Q.topic;
+  const s = document.createElement("div"); s.className = "score"; s.textContent = Q.score + " / " + n + " (" + pct + "%)";
+  const m = document.createElement("div"); m.className = "ex";
+  m.textContent = pct >= 80 ? "Strong work 🏆 Try a harder level next." : pct >= 50 ? "Good start 💪 Review the ones you missed." : "Keep going 📚 Review the basics and try again.";
+  c.append(h, s, m);
+  if (Q.miss.length) {
+    const t = document.createElement("div"); t.className = "qh"; t.style.marginTop = "12px"; t.textContent = "Missed questions"; c.append(t);
+    const ul = document.createElement("ul"); ul.className = "rl";
+    Q.miss.forEach((x) => { const li = document.createElement("li"); li.textContent = x.q + " Answer: " + x.right; ul.append(li); });
+    c.append(ul);
+  }
+  const act = document.createElement("div"); act.className = "qa";
+  const topic = Q.topic, lvl = Q.lvl, score = Q.score, miss = Q.miss.slice();
+  if (miss.length) {
+    const rv = btn("Review with Camel", () => {
+      send("I did a quiz on " + topic + " and scored " + score + "/" + n + ". Explain each question I missed in simple steps, from the basics:\n" + miss.map((x, i) => (i + 1) + ". " + x.q + " (I chose: " + x.pick + ". Correct: " + x.right + ")").join("\n"));
+    }, "bulb");
+    rv.className = "pri"; act.append(rv);
+  }
+  const sh = btn("Share score", () => share("I scored " + score + "/" + n + " on a " + topic + " quiz with Camel, my AI study partner.", "", sh), "share");
+  act.append(sh, btn("New quiz", () => openQuiz(topic), "quiz")); c.append(act);
+  cur.msgs.push({ role: "user", text: "I took a " + lvl + " quiz on " + topic + "." });
+  cur.msgs.push({ role: "model", text: "Quiz result for " + topic + " (" + lvl + "): " + score + " out of " + n + ". Missed: " + (miss.length ? miss.map((x) => x.q).join(" | ") : "none") + "." });
+  if (!chats.includes(cur)) chats.unshift(cur);
+  save(); scrollDown();
+}
+
+/* ---------- History, files, input ---------- */
+function renderHist() {
+  const l = $("hl"), q = $("hs").value.trim().toLowerCase(); l.innerHTML = "";
+  const list = chats.filter((c) => !q || c.title.toLowerCase().includes(q) || c.msgs.some((m) => m.text.toLowerCase().includes(q)));
+  if (!list.length) { l.textContent = chats.length ? "No chats match your search." : "No saved chats yet."; return; }
+  list.forEach((c) => {
+    const row = document.createElement("div"); row.className = "hi";
+    const open = document.createElement("button"); open.type = "button"; open.className = "o"; open.textContent = c.title; open.onclick = () => load(c);
+    const del = btn("", () => {
+      if (!confirm("Delete this chat?")) return;
+      chats = chats.filter((k) => k !== c); save();
+      if (cur === c) newChat();
+      renderHist();
+    }, "x");
+    del.className = "x"; del.title = "Delete chat"; del.setAttribute("aria-label", "Delete chat");
+    row.append(open, del); l.append(row);
+  });
+}
+
+function load(c) {
+  cur = c; Q = null; $("log").innerHTML = ""; clearAtt();
+  c.msgs.forEach((m) => m.role === "user" ? addUser(m.text, (m.fnames || []).map((n) => ({ name: n }))) : addBot(m.text));
+  closeAll(); scrollDown();
+}
+
+function grow() { $("t").style.height = "auto"; $("t").style.height = Math.min($("t").scrollHeight, 140) + "px"; }
+function clearAtt() { pend = []; showAtt(); }
+function showAtt() {
+  const a = $("att"); a.innerHTML = "";
+  if (!pend.length) { a.hidden = true; return; }
+  a.hidden = false;
+  pend.forEach((f, i) => {
+    const it = document.createElement("div"); it.className = "ai";
+    if (f.url) { const im = document.createElement("img"); im.src = f.url; im.alt = f.name; it.append(im); } else it.innerHTML = ic("file");
+    const n = document.createElement("span"); n.textContent = f.name; it.append(n);
+    const x = btn("", () => { pend.splice(i, 1); showAtt(); }, "x"); x.setAttribute("aria-label", "Remove " + f.name); it.append(x);
+    a.append(it);
+  });
+}
+function b64(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsDataURL(file); }); }
+function shrink(file) {
+  return new Promise((res, rej) => {
+    b64(file).then((u) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+        const out = c.toDataURL("image/jpeg", 0.82); res({ mime: "image/jpeg", data: out.split(",")[1], url: out });
+      };
+      img.onerror = rej; img.src = u;
+    }).catch(rej);
+  });
+}
+$("clip").onclick = () => $("fi").click();
+$("fi").onchange = async () => {
+  const list = Array.from($("fi").files); $("fi").value = "";
+  for (const f of list) {
+    if (pend.length >= 5) { info("You can attach up to 5 files per message."); break; }
+    try {
+      if (/^image\/(png|jpeg|webp|gif)$/.test(f.type)) {
+        if (f.size > 20 * 1024 * 1024) { info(f.name + " is over 20 MB."); continue; }
+        const r = await shrink(f); pend.push({ name: f.name, mime: r.mime, data: r.data, url: r.url });
+      } else if (/^(application\/pdf|text\/plain)$/.test(f.type)) {
+        if (f.size > 3 * 1024 * 1024) { info("PDFs and text files can be up to 3 MB each."); continue; }
+        pend.push({ name: f.name, mime: f.type, data: (await b64(f)).split(",")[1], url: "" });
+      } else { info("Use photos, PDFs or text files."); continue; }
+      if (pend.reduce((a, x) => a + x.data.length, 0) > 3800000) { pend.pop(); info("That would be too much data for one message (about 2.8 MB in total). Send it in a second message."); }
+    } catch (e) { info("Could not read " + f.name + "."); }
+  }
+  showAtt();
+};
+
+$("gf").onsubmit = (e) => {
+  e.preventDefault();
+  const v = $("pw").value.trim(); if (!v) return;
+  pass = v; try { localStorage.setItem("pc", v); } catch (err) {}
+  $("pw").value = ""; $("gerr").textContent = ""; show();
+};
+$("f").onsubmit = (e) => { e.preventDefault(); const t = $("t").value; if (busy) return; $("t").value = ""; grow(); send(t, true); };
+$("t").addEventListener("input", grow);
+$("t").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("f").requestSubmit(); }
+});
+$("bn").onclick = newChat;
+$("bh").onclick = () => { $("hs").value = ""; renderHist(); $("dr").classList.add("open"); $("ov").classList.add("on"); };
+$("bq").onclick = () => openQuiz(quizPrefill());
+$("qx").onclick = closeAll;
+$("ov").onclick = closeAll;
+$("inv").onclick = () => share("I use Camel, my AI study partner for engineering and coding. Ask me for the passcode to join.", location.origin + "/", $("inv"));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+$("hs").oninput = renderHist;
+$("vb").onclick = () => { $("wn").hidden = false; $("ov").classList.add("on"); };
+$("wx").onclick = closeAll;
+$("lb").onclick = () => { $("lb").hidden = true; };
+document.addEventListener("click", (e) => { const t = e.target.closest ? e.target.closest("img.dg,img.th,.ai img") : null; if (t) zoom(t.src); });
+$("qgo").onclick = () => {
+  if (busy) return;
+  const topic = $("qt").value.trim() || "engineering basics", lvl = $("ql").value, n = +$("qn").value;
+  newChat();
+  const w = $("log").querySelector(".welcome"); if (w) w.remove();
+  cur.title = "Quiz: " + topic.slice(0, 30); $("qt").value = "";
+  genQuiz(topic, lvl, n);
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) { $("mic").style.display = "none"; } else {
+  const r = new SR(); r.lang = "en-US"; r.interimResults = false;
+  r.onresult = (e) => { $("t").value += ($("t").value ? " " : "") + e.results[0][0].transcript; grow(); };
+  r.onend = () => $("mic").classList.remove("on");
+  $("mic").onclick = () => {
+    if ($("mic").classList.contains("on")) { r.stop(); return; }
+    try { r.start(); $("mic").classList.add("on"); } catch (e) {}
+  };
+}
+
+show();
+newChat();
+</script>
+</body>
+</html>
