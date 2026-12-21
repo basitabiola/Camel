@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Camel 2.3 -->
+<!-- Camel 2.5 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#161616">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-512.png">
@@ -15,8 +15,8 @@
 <title>Camel</title>
 <script>try{var t=localStorage.getItem("th");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
-:root{--bg:#000;--panel:rgba(8,9,12,.92);--line:rgba(120,150,190,.24);--text:#e8eef7;--mute:#8e9bab;--c:#3de8ff;--c2:#4d7bff;--v:#8b5cf6;--err:#ff7a8a;--ok:#4ade80;--in:#07080a;--sheet:#050608;--code:#bff6ff;--tint:rgba(61,232,255,.07);--on:#04121a;--glow:rgba(61,232,255,.35);--g1:rgba(139,92,246,.12);--g2:rgba(61,232,255,.07);--gop:.3;--orange:#fbbf24;--pu:#c4a7ff;color-scheme:dark}
-:root[data-theme="light"]{--bg:#eef3f8;--panel:rgba(255,255,255,.9);--line:rgba(40,80,130,.22);--text:#12202f;--mute:#566b82;--c:#0a78a0;--c2:#3b66e0;--v:#6d43d8;--err:#c0283c;--ok:#15803d;--in:#fff;--sheet:#fff;--code:#075b7a;--tint:rgba(10,120,160,.08);--on:#fff;--glow:rgba(10,120,160,.25);--g1:rgba(109,67,216,.12);--g2:rgba(10,120,160,.1);--gop:.35;--orange:#b45309;--pu:#6d43d8;color-scheme:light}
+:root{--bg:#161616;--panel:#1e1e1d;--line:#34332f;--text:#ecebe6;--mute:#a09e95;--c:#f2a900;--c2:#f2a900;--v:#f2a900;--err:#ff8578;--ok:#5fcf80;--in:#111110;--sheet:#1b1b1a;--code:#ffd477;--tint:#242422;--on:#181300;--glow:transparent;--orange:#f59e42;--pu:#c9b8ff;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f7f6f3;--panel:#fff;--line:#dcd9d0;--text:#1d1c19;--mute:#68665d;--c:#8a5a00;--c2:#8a5a00;--v:#8a5a00;--err:#b42318;--ok:#15703a;--in:#fff;--sheet:#fff;--code:#6b4600;--tint:#efede6;--on:#fff;--glow:transparent;--orange:#a04b00;--pu:#5b3fc4;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;max-width:100%;-webkit-text-size-adjust:100%}
@@ -143,19 +143,47 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .ver{background:none;border:0;padding:0;display:block;text-align:left;font-size:.68rem;color:var(--mute)}
 .wl{font-size:.92rem;margin-bottom:12px;max-height:55vh;overflow-y:auto}.wl div{margin-bottom:8px}.wl b{color:var(--c)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 2.5 design */
+body{background:var(--bg)}body::before{content:none}
+h1{text-shadow:none}.dot{border-radius:2px;box-shadow:none;animation:none}
+header{background:var(--bg);backdrop-filter:none}header .hb{background:none;border-color:transparent}
+#log{gap:22px;padding:20px 16px}
+.row{align-self:stretch;max-width:100%}
+.m.b{background:none;border:0;box-shadow:none;padding:0;border-radius:0;line-height:1.7}
+.m.b.typing{padding:6px 0}
+.u{background:var(--tint);color:var(--text);box-shadow:none;border:1px solid var(--line);border-radius:18px 18px 4px 18px;max-width:85%}
+.h1,.h2{color:var(--text);text-shadow:none}
+.tools button{border-color:transparent;padding:4px 8px}
+#f{background:var(--bg);border:1px solid var(--line);border-radius:22px;margin:0 10px;backdrop-filter:none}
+#f textarea{border:0;background:none;box-shadow:none;padding:6px 4px}
+#f:focus-within{border-color:var(--c)}
+#f .ib{border-color:transparent}
+#send,.qa .pri,#qgo,#gate button{background:var(--c);box-shadow:none}
+.quiz,.panel{box-shadow:none;border-color:var(--line)}
+.bar i{background:var(--c)}
+.welcome{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;width:100%;max-width:520px}
+.welcome h2{margin:0;font-size:clamp(1.7rem,7.5vw,2.5rem);line-height:1.15;letter-spacing:-.02em}
+.welcome p{margin:0;color:var(--mute);max-width:34ch}
+.rule{width:56px;height:6px;background:repeating-linear-gradient(135deg,var(--c) 0 6px,transparent 6px 11px)}
+.welcome .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:8px}
+.welcome .chips button{border-radius:12px;color:var(--text);padding:12px;text-align:left;justify-content:flex-start;font-size:.88rem}
+.credit{text-align:center;font-size:.72rem;color:var(--mute);padding:6px}
+.gen{display:block;max-width:100%;border-radius:12px}
+.dl{align-self:flex-start;color:var(--c);font-size:.9rem;display:inline-flex;gap:6px;align-items:center}
 </style>
 </head>
 <body>
 <div id="gate">
   <h1>Camel</h1>
-  <p>Camel 2.3. Enter the group passcode to start.</p>
+  <p>Camel 2.5. Enter the group passcode to start.</p>
   <form id="gf"><input id="pw" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode"><button type="submit">Enter</button></form>
   <div id="gerr" role="alert"></div>
+  <div class="credit">Developed by Basit Abiola</div>
 </div>
 
 <div id="app">
   <header>
-    <div class="brand"><span class="dot"></span><div class="bt"><h1>Camel</h1><button class="ver" id="vb" type="button" title="What’s new">v2.3</button></div></div>
+    <div class="brand"><span class="dot"></span><div class="bt"><h1>Camel</h1><button class="ver" id="vb" type="button" title="What’s new">v2.5</button></div></div>
     <button class="hb" id="bq" type="button" title="Quiz mode" aria-label="Quiz mode" data-i="quiz"><span>Quiz</span></button>
     <button class="hb" id="bh" type="button" title="History" aria-label="History" data-i="hist"><span>History</span></button>
     <button class="hb" id="bn" type="button" title="New chat" aria-label="New chat" data-i="plus"><span>New</span></button>
@@ -169,10 +197,12 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
     <div class="cr">
       <button class="ib" id="clip" type="button" title="Attach photos, PDFs or text files" aria-label="Attach files" data-i="clip"><span>Attach</span></button>
       <button class="ib" id="mic" type="button" title="Speak your question" aria-label="Speak your question" data-i="mic"><span>Voice</span></button>
+      <button class="ib" id="gen" type="button" title="Create an image from your description" aria-label="Create image" data-i="image"><span>Image</span></button>
       <span class="sp"></span>
       <button id="send" type="submit" aria-label="Send" title="Send" data-i="send"><span>Send</span></button>
     </div>
   </form>
+  <div class="credit">Developed by Basit Abiola</div>
 </div>
 
 <div id="ov"></div>
@@ -193,8 +223,9 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 
 <div id="lb" hidden><img alt="Enlarged view"></div>
 <div class="panel" id="wn" hidden>
-  <h2>What’s new in Camel 2.3</h2>
+  <h2>What’s new in Camel 2.5</h2>
   <div class="wl">
+    <div><b>2.5</b> New workshop look, open reply style, and image creation.</div>
     <div><b>2.3</b> Installable app: add Camel to your home screen with its own icon, full-screen, no browser bar.</div>
     <div><b>2.2</b> No personal details in the bot, and each new reply opens at its top.</div>
     <div><b>2.1</b> Header fits small screens, pure-black dark mode, diagrams display more reliably.</div>
@@ -215,6 +246,7 @@ try { pass = localStorage.getItem("pc") || ""; chats = JSON.parse(localStorage.g
 if (!Array.isArray(chats)) chats = [];
 
 const P = {
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
   quiz: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4M12 17.5h.01"/>',
   hist: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -248,7 +280,7 @@ function applyTheme(t) {
   const b = $("bt"), to = t === "light" ? "Dark" : "Light";
   setB(b, t === "light" ? "moon" : "sun", to);
   b.title = "Switch to " + to.toLowerCase() + " mode"; b.setAttribute("aria-label", b.title);
-  document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#eef3f8" : "#000000";
+  document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f7f6f3" : "#161616";
 }
 $("bt").onclick = () => applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
 applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
@@ -410,10 +442,10 @@ function speak(text, b) {
 }
 
 function welcome() {
-  const d = document.createElement("div"); d.className = "welcome row";
-  d.innerHTML = '<div class="m b">Hi 👋 I\u2019m Camel, your study partner for engineering, coding and projects. Ask me anything, attach a photo or PDF, or start a quiz 🚀</div>';
+  const d = document.createElement("div"); d.className = "welcome";
+  d.innerHTML = '<div class="rule"></div><h2>What are we working on today?</h2><p>Engineering, code and projects. Ask, attach a file, or create an image.</p>';
   const c = document.createElement("div"); c.className = "chips";
-  ["Explain Ohm\u2019s law simply", "Draw a simple LED circuit", "Help me debug my JavaScript", "Plan a small automation project"].forEach((s) => c.append(btn(s, () => send(s))));
+  ["How does a three-phase induction motor work?", "Why does a centrifugal pump cavitate?", "How do I size a cable for a 5 kW load?", "Explain star-delta starting with a diagram", "What makes an air compressor overheat?", "How does a relay differ from a contactor?", "How do I test a capacitor with a multimeter?", "Explain how a transformer steps voltage down", "Design a simple float switch pump control", "What causes bearing failure in motors?", "How does a PLC control a conveyor?", "Calculate the resistor for a 12 V LED circuit", "Compare gear, belt and chain drives", "Explain preventive vs predictive maintenance", "How does a hydraulic jack multiply force?", "What is power factor and why correct it?"].sort(() => Math.random() - 0.5).slice(0, 4).forEach((s) => c.append(btn(s, () => send(s))));
   d.append(c); $("log").append(d);
 }
 
@@ -687,6 +719,51 @@ $("qgo").onclick = () => {
   const w = $("log").querySelector(".welcome"); if (w) w.remove();
   cur.title = "Quiz: " + topic.slice(0, 30); $("qt").value = "";
   genQuiz(topic, lvl, n);
+};
+
+/* ---------- Images ---------- */
+function makeImage(prompt) {
+  if (busy) return;
+  const w = $("log").querySelector(".welcome"); if (w) w.remove();
+  document.querySelectorAll(".err,.dd,.chips").forEach((e) => e.remove());
+  if (!cur.msgs.length) cur.title = prompt.slice(0, 40);
+  const ask = "Create an image: " + prompt;
+  addUser(ask); cur.msgs.push({ role: "user", text: ask });
+  drawImage(prompt);
+}
+
+async function drawImage(prompt) {
+  const chat = cur, again = () => { if (!busy) drawImage(prompt); };
+  busy = true; $("send").disabled = $("gen").disabled = true;
+  const w = typing();
+  try {
+    const r = await fetch("/api/image", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode: pass, prompt: prompt })
+    });
+    const d = await r.json().catch(() => ({}));
+    w.remove();
+    if (r.status === 401) unauth();
+    else if (!r.ok || !d.image) { if (cur === chat) fail(d.error || "Could not make the image.", again); }
+    else {
+      chat.msgs.push({ role: "model", text: "Image created for: " + prompt + ". (Images are not kept in history.)" });
+      if (cur === chat) {
+        const row = document.createElement("div"); row.className = "row";
+        const im = document.createElement("img"); im.className = "dg gen"; im.src = d.image; im.alt = prompt;
+        const a = document.createElement("a"); a.className = "dl"; a.href = d.image; a.download = "camel-image.jpg"; a.innerHTML = ic("dl") + "<span>Download image</span>";
+        row.append(im, a); $("log").append(row); row.scrollIntoView({ block: "start" });
+      }
+    }
+  } catch (e) { w.remove(); if (cur === chat) fail("No connection. Check your network.", again); }
+  if (chat.msgs.length && !chats.includes(chat)) chats.unshift(chat);
+  save(); busy = false; $("send").disabled = $("gen").disabled = false;
+}
+
+$("gen").onclick = () => {
+  if (busy) return;
+  const t = $("t").value.trim();
+  if (!t) { info("Type what you want to see, then tap Image."); $("t").focus(); return; }
+  $("t").value = ""; grow(); makeImage(t);
 };
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
