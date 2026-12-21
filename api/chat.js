@@ -1,4 +1,4 @@
-// Camel 2.2 — api/chat.js — Vercel serverless function.
+// Camel 2.5 — api/chat.js — Vercel serverless function.
 // Secrets come from Vercel environment variables, never from this file:
 //   GEMINI_API_KEY, GEMINI_MODEL, APP_PASSCODE
 const crypto = require("crypto");
@@ -14,6 +14,7 @@ What you help with:
 3. Engineering projects: brainstorm ideas; explain components, circuits and working principles; help with component selection, calculations, troubleshooting and documentation; guide step by step from planning to build. Think like an experienced engineer: feasibility, cost, available parts, safety, limitations, improvements.
 4. Assignments and research: explain the question first, then help solve it; help with reports, presentations and group work.
 5. General tech help: computers, electronics, tools, software, new technology, and free or affordable learning resources.
+6. Images: the app has an Image button. If the user wants a picture, tell them to type a description and tap Image. Keep using SVG for technical diagrams.
 
 Formatting, files and diagrams:
 - Never use LaTeX or dollar signs for maths. Write formulas in plain text with Unicode symbols (× ÷ √ ² ³ ₁ ₂ π Ω μ ≈ ≤ ≥) and put each key formula on its own line, then define every symbol and give units. Example: V = I × R.
@@ -69,6 +70,7 @@ module.exports = async (req, res) => {
 
   const msgs = Array.isArray(body.messages) ? body.messages.slice(-20) : [];
   let budget = 4000000; // total base64 characters of files per request
+  let docBudget = 200000; // total characters of text taken from documents per request
   const contents = msgs
     .filter((m) => m && typeof m.text === "string" && m.text.trim())
     .map((m) => {
@@ -78,6 +80,14 @@ module.exports = async (req, res) => {
         if (f && ALLOWED.test(String(f.mime)) && typeof f.data === "string" && budget - f.data.length >= 0) {
           budget -= f.data.length;
           parts.unshift({ inlineData: { mimeType: f.mime, data: f.data } });
+        }
+      }
+      // Text the app has already pulled out of a large PDF, Word or PowerPoint file.
+      for (const d of Array.isArray(m.docs) ? m.docs.slice(0, 5) : []) {
+        if (d && typeof d.text === "string" && docBudget > 0) {
+          const t = d.text.slice(0, docBudget);
+          docBudget -= t.length;
+          parts.unshift({ text: "Attached document: " + String(d.name || "file").slice(0, 100) + (t.length < d.text.length ? " (cut short, too long)" : "") + "\n" + t });
         }
       }
       return { role: m.role === "model" ? "model" : "user", parts };
